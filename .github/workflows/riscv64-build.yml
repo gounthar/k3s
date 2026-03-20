@@ -1,0 +1,33 @@
+name: RISC-V 64 Build Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build k3s (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y golang-go libbtrfs-dev make
+
+      - name: Build
+        env:
+          TMPDIR: /home/runner/gotmp
+        run: |
+          mkdir -p $TMPDIR
+          go version
+          CGO_ENABLED=1 go build \
+            -tags "ctrd netcgo osusergo providerless" \
+            -ldflags "-w -s" \
+            -o bin/k3s ./cmd/server/main.go
+
+      - name: Verify
+        run: |
+          ls -la bin/k3s
+          ./bin/k3s --version
