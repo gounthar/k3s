@@ -1,0 +1,30 @@
+name: Benchmark riscv64 build (cold vs warm cache)
+
+on:
+  workflow_dispatch:
+
+# Run two sequential builds to compare cold vs warm Go build cache times.
+# First job populates the GHA cache; second job consumes it.
+# Compare job durations in the Actions UI to measure cache benefit.
+#
+# Background: riscv64 builds currently take ~90 minutes on native RISE runners
+# (ubuntu-24.04-riscv). The Docker layer cache (type=gha) stores the infra
+# and manifests stages, avoiding repeated package installation and go mod
+# download on subsequent runs.
+
+permissions:
+  contents: read
+
+jobs:
+  build-cold:
+    name: riscv64 cold build (populates cache)
+    uses: ./.github/workflows/build-k3s.yaml
+    with:
+      arch: riscv64
+
+  build-warm:
+    name: riscv64 warm build (consumes cache)
+    needs: build-cold
+    uses: ./.github/workflows/build-k3s.yaml
+    with:
+      arch: riscv64
