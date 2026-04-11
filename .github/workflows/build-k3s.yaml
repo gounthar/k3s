@@ -19,6 +19,11 @@ on:
         description: 'Upload contents of build/out, used to build the k3s image externally'
         required: false
         default: false
+      artifact-suffix:
+        type: string
+        description: 'Optional suffix appended to artifact name (e.g. -cold, -warm) to avoid conflicts in benchmark workflows'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -135,5 +140,5 @@ jobs:
     - name: "Upload K3s Artifacts"
       uses: actions/upload-artifact@v6
       with:
-        name: k3s${{ env.ARCH_EXT }}
+        name: k3s${{ env.ARCH_EXT }}${{ inputs.artifact-suffix }}
         path: dist/artifacts/
